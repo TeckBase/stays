@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Stays
+Name[da]=Stays
+Comment=Manage hotel bookings and WhatsApp queries
+Comment[da]=Administrer hotelbookinger og WhatsApp-forespørgsler
+Exec=stays %f
+Icon=stays
+Terminal=false
+Categories=Office;Utility;
+StartupWMClass=stays
