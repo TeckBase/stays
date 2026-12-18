@@ -627,8 +627,22 @@ export function matchesSearch(booking: Booking, query: string): boolean {
 export function matchesGuestName(booking: Booking, query: string): boolean {
   const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return false;
-  const guest = booking.guestName.toLowerCase();
-  return tokens.every((token) => guest.includes(token));
+
+  const cleanedGuest = booking.guestName
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:mr|mrs|ms|miss|dr)\.?\s+/i, "");
+  const guestWords = cleanedGuest.split(/\s+/).filter(Boolean);
+  if (guestWords.length === 0) return false;
+
+  const firstName = guestWords[0];
+  if (tokens[0] !== firstName) return false;
+
+  if (tokens.length === 1) return true;
+  const remainingGuest = guestWords.slice(1);
+  return tokens
+    .slice(1)
+    .every((token) => remainingGuest.some((word) => word.startsWith(token)));
 }
 
 export function defaultBookingFilters(): BookingFilters {

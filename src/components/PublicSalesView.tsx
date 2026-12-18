@@ -270,44 +270,46 @@ export function PublicSalesView({
   return (
     <div className="lookup-shell">
       <header className="lookup-topbar">
-        <div className="brand-group">
-          <div className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-              <path
-                d="M4 20V9.5L12 4L20 9.5V20H14.5V13.5H9.5V20H4Z"
-                fill="currentColor"
-              />
-            </svg>
+        <div className="lookup-topbar-inner">
+          <div className="brand-group">
+            <div className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                <path
+                  d="M4 20V9.5L12 4L20 9.5V20H14.5V13.5H9.5V20H4Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </div>
+            <div>
+              <h1 className="brand-title">Stays</h1>
+              <div className="brand-subtitle">Read-Only Lookup</div>
+            </div>
           </div>
-          <div>
-            <h1 className="brand-title">Stays</h1>
-            <div className="brand-subtitle">Read-Only Lookup</div>
-          </div>
-        </div>
 
-        <div className="lookup-actions">
-          <button
-            type="button"
-            className="btn btn-sm btn-ghost"
-            onClick={toggleTheme}
-            title="Switch theme"
-          >
-            {theme === "dark" ? "☀" : "☾"}
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm btn-danger"
-            onClick={handleLock}
-            title="Lock lookup page"
-          >
-            Lock
-          </button>
+          <div className="lookup-actions">
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={toggleTheme}
+              title="Switch theme"
+            >
+              {theme === "dark" ? "☀" : "☾"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-danger"
+              onClick={handleLock}
+              title="Lock lookup page"
+            >
+              Lock
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="lookup-main">
         <div className="lookup-search-card">
-          <div className="search-wrap" style={{ maxWidth: "none" }}>
+          <div className="search-wrap">
             <svg
               className="search-icon"
               viewBox="0 0 20 20"
@@ -334,7 +336,7 @@ export function PublicSalesView({
               ref={searchRef}
               type="text"
               className="search-input"
-              placeholder="Search guest name..."
+              placeholder="Enter guest full first name..."
               autoComplete="off"
               enterKeyHint="search"
               value={searchQuery}
@@ -359,7 +361,7 @@ export function PublicSalesView({
           {trimmedQuery && !searching && !searchError && (
             <div className="lookup-meta">
               {results.length === 0
-                ? `No booking found for "${trimmedQuery}".`
+                ? `No match for "${trimmedQuery}". Enter the guest's full first name.`
                 : `${results.length} matching ${
                     results.length === 1 ? "booking" : "bookings"
                   }`}
@@ -373,9 +375,10 @@ export function PublicSalesView({
 
         {!trimmedQuery ? (
           <div className="lookup-empty card">
-            <strong>Search by guest name</strong>
+            <strong>Search by guest first name</strong>
             <p className="auth-note" style={{ marginTop: 6 }}>
-              Enter a guest name above to view booking details.
+              Enter the guest&apos;s full first name above to view booking
+              details.
             </p>
           </div>
         ) : searching && results.length === 0 ? (
@@ -401,8 +404,8 @@ export function PublicSalesView({
                       )
                     }
                   >
-                    <div className="row-top">
-                      <span className="row-guest">
+                    <div className="booking-row-top">
+                      <span className="booking-guest">
                         {booking.guestName || "Unnamed guest"}
                       </span>
                       <div className="lookup-badges">
@@ -414,20 +417,22 @@ export function PublicSalesView({
                         </span>
                       </div>
                     </div>
-                    <div className="row-hotel">
+                    <div className="booking-sub">
                       {[booking.propertyName, booking.city]
                         .filter(Boolean)
                         .join(" · ") || "No hotel selected"}
                     </div>
-                    <div className="row-meta">
-                      <span>
+                    <div className="booking-row-bottom">
+                      <span className="booking-dates tabular">
                         {booking.checkInDate || "—"} →{" "}
                         {booking.checkOutDate || "—"}
+                        {booking.reCheckInDate
+                          ? ` · Re: ${booking.reCheckInDate}`
+                          : ""}
                       </span>
-                      {booking.reCheckInDate && (
-                        <span>Re: {booking.reCheckInDate}</span>
+                      {booking.rate && (
+                        <strong className="tabular">{booking.rate}</strong>
                       )}
-                      {booking.rate && <span>{booking.rate}</span>}
                     </div>
                   </button>
 
@@ -522,7 +527,7 @@ export function PublicSalesView({
                       </div>
 
                       {booking.notes && (
-                        <div style={{ marginTop: 12 }}>
+                        <div className="notes-box">
                           <div className="field-label">Notes</div>
                           <div
                             className="field-value"

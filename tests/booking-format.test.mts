@@ -508,7 +508,7 @@ test("Computes local calendar date in Asia/Kolkata regardless of server UTC offs
   assert.equal(istNextDay.toISOString().slice(0, 10), "2026-12-18");
 });
 
-test("Public guest-name search matches guestName tokens only", () => {
+test("Public guest-name search matches full first name only", () => {
   const today = makeUtcDate(2026, 12, 17)!;
   const booking = enrichBooking(
     {
@@ -525,11 +525,29 @@ test("Public guest-name search matches guestName tokens only", () => {
     },
     today,
   );
+  const mrBooking = enrichBooking(
+    {
+      ...emptyBookingInput(),
+      id: "2",
+      guestName: "Mr. Anita Rai",
+      checkInDate: "18 Dec 2026",
+      checkOutDate: "20 Dec 2026",
+      createdAt: "2026-12-17T00:00:00Z",
+      updatedAt: "2026-12-17T00:00:00Z",
+    },
+    today,
+  );
 
+  assert.equal(matchesGuestName(booking, "r"), false);
+  assert.equal(matchesGuestName(booking, "rahu"), false);
   assert.equal(matchesGuestName(booking, "rahul"), true);
-  assert.equal(matchesGuestName(booking, "sharma rahul"), true);
+  assert.equal(matchesGuestName(booking, "Rahul Sharma"), true);
+  assert.equal(matchesGuestName(booking, "sharma"), false);
   assert.equal(matchesGuestName(booking, "gangtok"), false);
   assert.equal(matchesGuestName(booking, "udaan"), false);
   assert.equal(matchesGuestName(booking, "vip"), false);
   assert.equal(matchesGuestName(booking, "   "), false);
+
+  assert.equal(matchesGuestName(mrBooking, "ani"), false);
+  assert.equal(matchesGuestName(mrBooking, "anita"), true);
 });
