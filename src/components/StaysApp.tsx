@@ -32,6 +32,7 @@ import { DeleteModal } from "./DeleteModal";
 import { ExportModal } from "./ExportModal";
 import { HotelsModal } from "./HotelsModal";
 import { ImportModal } from "./ImportModal";
+import { PublicPinModal } from "./PublicPinModal";
 import { usePwaInstall } from "./PwaManager";
 import { ShortcutsModal } from "./ShortcutsModal";
 import { authClient } from "@/lib/auth/client";
@@ -187,6 +188,7 @@ export function StaysApp({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [publicPinOpen, setPublicPinOpen] = useState(false);
   const [statusConfirm, setStatusConfirm] = useState<{
     booking: Booking;
     nextStatus: BookingStatus;
@@ -1005,6 +1007,18 @@ export function StaysApp({
                 >
                   <span>Hotels</span>
                   <span className="filter-count">{savedHotels.length}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pixel-menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setPublicPinOpen(true);
+                  }}
+                >
+                  <span>Salesman Link &amp; PIN</span>
+                  <span className="menu-shortcut">PIN</span>
                 </button>
                 {canInstall && (
                   <button
@@ -1943,6 +1957,12 @@ export function StaysApp({
       />
 
       <ShortcutsModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+      <PublicPinModal
+        open={publicPinOpen}
+        onClose={() => setPublicPinOpen(false)}
+        onNotify={showToast}
+      />
 
       {statusConfirm && (
         <div

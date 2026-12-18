@@ -1725,3 +1725,22 @@ select {
 .pixel-menu-item-danger {
   color: var(--red);
 }
+
+.pin-input {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.35em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.public-url-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.public-url-row .input {
+  flex: 1;
+  min-width: 0;
+}

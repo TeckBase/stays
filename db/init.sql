@@ -46,3 +46,13 @@ CREATE TABLE IF NOT EXISTS saved_hotels (
 );
 
 CREATE INDEX IF NOT EXISTS idx_saved_hotels_last_used ON saved_hotels (last_used DESC);
+
+CREATE TABLE IF NOT EXISTS public_access_config (
+  id TEXT PRIMARY KEY,
+  pin_hash TEXT NOT NULL DEFAULT '',
+  pin_encrypted TEXT NOT NULL DEFAULT '',
+  pin_version TEXT NOT NULL DEFAULT '',
+  enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

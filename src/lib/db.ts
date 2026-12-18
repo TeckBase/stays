@@ -1,6 +1,11 @@
+import crypto from "node:crypto";
 import dns from "node:dns";
 import net from "node:net";
 import { Pool, type PoolClient } from "pg";
+import {
+  encryptFourDigitPin,
+  hashFourDigitPin,
+} from "./public-access";
 import {
   checkSameHotelBooking,
   computeCounts,
@@ -109,6 +114,16 @@ ALTER TABLE saved_hotels DROP COLUMN IF EXISTS default_meal_plan;
 ALTER TABLE saved_hotels DROP COLUMN IF EXISTS last_rate;
 
 CREATE INDEX IF NOT EXISTS idx_saved_hotels_last_used ON saved_hotels (last_used DESC);
+
+CREATE TABLE IF NOT EXISTS public_access_config (
+  id TEXT PRIMARY KEY,
+  pin_hash TEXT NOT NULL DEFAULT '',
+  pin_encrypted TEXT NOT NULL DEFAULT '',
+  pin_version TEXT NOT NULL DEFAULT '',
+  enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `;
 
 export async function ensureSchema(): Promise<void> {
@@ -1138,4 +1153,128 @@ export async function importLegacyStaysJson(
   } finally {
     client.release();
   }
+}
+
+export interface PublicAccessConfigRecord {
+  enabled: boolean;
+  pinHash: string;
+  pinEncrypted: string;
+  pinVersion: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export async function getPublicAccessConfig(): Promise<PublicAccessConfigRecord> {
+  await ensureSchema();
+  const res = await getPool().query<{
+    enabled: boolean;
+    pin_hash: string;
+    pin_encrypted: string;
+    pin_version: string;
+    updated_by: string;
+    updated_at: Date;
+  }>(
+    `SELECT enabled, pin_hash, pin_encrypted, pin_version, updated_by, updated_at
+     FROM public_access_config
+     WHERE id = 'default'
+     LIMIT 1`,
+  );
+  const row = res.rows[0];
+  if (!row) {
+    return {
+      enabled: false,
+      pinHash: "",
+      pinEncrypted: "",
+      pinVersion: "",
+      updatedBy: "",
+      updatedAt: "",
+    };
+  }
+  return {
+    enabled: Boolean(row.enabled && row.pin_hash),
+    pinHash: row.pin_hash,
+    pinEncrypted: row.pin_encrypted,
+    pinVersion: row.pin_version,
+    updatedBy: row.updated_by,
+    updatedAt: row.updated_at ? row.updated_at.toISOString() : "",
+  };
+}
+
+export async function setPublicAccessPin(
+  pin: string,
+  updatedBy: string,
+): Promise<PublicAccessConfigRecord> {
+  await ensureSchema();
+  const pinHash = hashFourDigitPin(pin);
+  const pinEncrypted = encryptFourDigitPin(pin);
+  const pinVersion = crypto.randomUUID();
+  const res = await getPool().query<{
+    enabled: boolean;
+    pin_hash: string;
+    pin_encrypted: string;
+    pin_version: string;
+    updated_by: string;
+    updated_at: Date;
+  }>(
+    `INSERT INTO public_access_config (
+       id, pin_hash, pin_encrypted, pin_version, enabled, updated_by, updated_at
+     )
+     VALUES ('default', $1, $2, $3, TRUE, $4, NOW())
+     ON CONFLICT (id) DO UPDATE SET
+       pin_hash = EXCLUDED.pin_hash,
+       pin_encrypted = EXCLUDED.pin_encrypted,
+       pin_version = EXCLUDED.pin_version,
+       enabled = TRUE,
+       updated_by = EXCLUDED.updated_by,
+       updated_at = NOW()
+     RETURNING enabled, pin_hash, pin_encrypted, pin_version, updated_by, updated_at`,
+    [pinHash, pinEncrypted, pinVersion, updatedBy],
+  );
+  const row = res.rows[0];
+  return {
+    enabled: Boolean(row.enabled),
+    pinHash: row.pin_hash,
+    pinEncrypted: row.pin_encrypted,
+    pinVersion: row.pin_version,
+    updatedBy: row.updated_by,
+    updatedAt: row.updated_at ? row.updated_at.toISOString() : "",
+  };
+}
+
+export async function disablePublicAccess(
+  updatedBy: string,
+): Promise<PublicAccessConfigRecord> {
+  await ensureSchema();
+  const pinVersion = crypto.randomUUID();
+  const res = await getPool().query<{
+    enabled: boolean;
+    pin_hash: string;
+    pin_encrypted: string;
+    pin_version: string;
+    updated_by: string;
+    updated_at: Date;
+  }>(
+    `INSERT INTO public_access_config (
+       id, pin_hash, pin_encrypted, pin_version, enabled, updated_by, updated_at
+     )
+     VALUES ('default', '', '', $1, FALSE, $2, NOW())
+     ON CONFLICT (id) DO UPDATE SET
+       pin_hash = '',
+       pin_encrypted = '',
+       pin_version = EXCLUDED.pin_version,
+       enabled = FALSE,
+       updated_by = EXCLUDED.updated_by,
+       updated_at = NOW()
+     RETURNING enabled, pin_hash, pin_encrypted, pin_version, updated_by, updated_at`,
+    [pinVersion, updatedBy],
+  );
+  const row = res.rows[0];
+  return {
+    enabled: Boolean(row.enabled),
+    pinHash: row.pin_hash,
+    pinEncrypted: row.pin_encrypted,
+    pinVersion: row.pin_version,
+    updatedBy: row.updated_by,
+    updatedAt: row.updated_at ? row.updated_at.toISOString() : "",
+  };
 }
