@@ -1017,7 +1017,7 @@ export function StaysApp({
                     setPublicPinOpen(true);
                   }}
                 >
-                  <span>Salesman Link &amp; PIN</span>
+                  <span>Public Lookup &amp; PIN</span>
                   <span className="menu-shortcut">PIN</span>
                 </button>
                 {canInstall && (

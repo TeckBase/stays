@@ -1,21 +1,19 @@
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { PublicSalesView } from "@/components/PublicSalesView";
-import { getPublicAccessConfig, listBookingsAndHotels } from "@/lib/db";
+import { getPublicAccessConfig } from "@/lib/db";
 import {
   PUBLIC_ACCESS_COOKIE,
   getPublicCodeOwnerEmail,
   verifyPublicUnlockToken,
 } from "@/lib/public-access";
-import type { Booking } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-async function PublicSalesLoader() {
+async function PublicLookupLoader() {
   const ownerEmail = getPublicCodeOwnerEmail();
   let enabled = false;
   let unlocked = false;
-  let bookings: Booking[] = [];
 
   try {
     const config = await getPublicAccessConfig();
@@ -24,15 +22,10 @@ async function PublicSalesLoader() {
       const cookieStore = await cookies();
       const token = cookieStore.get(PUBLIC_ACCESS_COOKIE)?.value;
       unlocked = verifyPublicUnlockToken(token, config.pinVersion);
-      if (unlocked) {
-        const payload = await listBookingsAndHotels();
-        bookings = payload.bookings;
-      }
     }
   } catch {
     enabled = false;
     unlocked = false;
-    bookings = [];
   }
 
   return (
@@ -40,7 +33,6 @@ async function PublicSalesLoader() {
       initialUnlocked={unlocked}
       initialEnabled={enabled}
       ownerEmail={ownerEmail}
-      initialBookings={bookings}
     />
   );
 }
@@ -51,12 +43,12 @@ export default function PublicViewPage() {
       fallback={
         <main className="auth-shell">
           <div className="auth-card">
-            <p className="auth-note">Loading public view…</p>
+            <p className="auth-note">Loading lookup…</p>
           </div>
         </main>
       }
     >
-      <PublicSalesLoader />
+      <PublicLookupLoader />
     </Suspense>
   );
 }

@@ -66,7 +66,7 @@ export function PublicPinModal({
   const handleCopyUrl = async () => {
     try {
       await navigator.clipboard.writeText(publicUrl);
-      onNotify("Copied public salesman link");
+      onNotify("Copied public lookup link");
     } catch {
       onNotify("Copy failed — select and copy the URL", true);
     }
@@ -133,11 +133,11 @@ export function PublicPinModal({
         className="modal modal-sm"
         role="dialog"
         aria-modal="true"
-        aria-label="Salesman Public Link & PIN"
+        aria-label="Public Booking Lookup & PIN"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
-          <h2 className="modal-title">Salesman Read-Only Link</h2>
+          <h2 className="modal-title">Public Lookup Link &amp; PIN</h2>
         </div>
 
         <div className="modal-body">
@@ -250,7 +250,7 @@ export function PublicPinModal({
                   </div>
                   <p className="auth-note">
                     Changing or disabling the code automatically signs out any
-                    open salesman sessions.
+                    open public lookup sessions.
                   </p>
                 </form>
               ) : (
