@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/auth/server";
 import { listBookingsAndHotels, removeSavedHotel } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const { errorResponse } = await requireApiSession();
+  if (errorResponse) return errorResponse;
   try {
     const { savedHotels } = await listBookingsAndHotels();
     return NextResponse.json({ savedHotels });
@@ -17,6 +20,8 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
+  const { errorResponse } = await requireApiSession();
+  if (errorResponse) return errorResponse;
   try {
     const url = new URL(request.url);
     let propertyName = url.searchParams.get("propertyName") ?? "";

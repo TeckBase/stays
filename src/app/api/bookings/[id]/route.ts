@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/auth/server";
 import {
   DoubleBookingError,
   deleteBooking,
@@ -14,6 +15,8 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const { errorResponse } = await requireApiSession();
+  if (errorResponse) return errorResponse;
   try {
     const { id } = await context.params;
     if (!UUID_RE.test(id)) {
@@ -50,6 +53,8 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const { errorResponse } = await requireApiSession();
+  if (errorResponse) return errorResponse;
   try {
     const { id } = await context.params;
     if (!UUID_RE.test(id)) {

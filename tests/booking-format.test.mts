@@ -14,6 +14,7 @@ import {
   formatWhatsAppQuery,
   isParsedBookingEmpty,
   isPastBooking,
+  localTodayUtc,
   makeUtcDate,
   matchesAdvancedFilters,
   matchesFilter,
@@ -496,4 +497,12 @@ test("Formats rates in INR with decimals and normalizes cancelled status", () =>
   assert.equal(formatRateCurrency(""), "");
   assert.equal(normalizeStatus("Cancelled"), "cancelled");
   assert.equal(normalizeStatus("canceled"), "cancelled");
+});
+
+test("Computes local calendar date in Asia/Kolkata regardless of server UTC offset", () => {
+  const istNextDay = localTodayUtc(
+    new Date("2026-12-17T20:00:00Z"),
+    "Asia/Kolkata",
+  );
+  assert.equal(istNextDay.toISOString().slice(0, 10), "2026-12-18");
 });

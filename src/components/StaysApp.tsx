@@ -34,9 +34,12 @@ import { HotelsModal } from "./HotelsModal";
 import { ImportModal } from "./ImportModal";
 import { usePwaInstall } from "./PwaManager";
 import { ShortcutsModal } from "./ShortcutsModal";
+import { authClient } from "@/lib/auth/client";
 
 interface StaysAppProps {
   initialData: BookingsPayload | null;
+  userEmail?: string;
+  userName?: string;
 }
 
 const STATUS_OPTIONS: Array<{
@@ -127,7 +130,11 @@ async function copyToClipboard(text: string): Promise<boolean> {
   return ok;
 }
 
-export function StaysApp({ initialData }: StaysAppProps) {
+export function StaysApp({
+  initialData,
+  userEmail,
+  userName,
+}: StaysAppProps) {
   const [bookings, setBookings] = useState<Booking[]>(
     initialData?.bookings ?? [],
   );
@@ -273,10 +280,24 @@ export function StaysApp({ initialData }: StaysAppProps) {
     });
   }, []);
 
+  const handleSignOut = useCallback(async () => {
+    setMenuOpen(false);
+    try {
+      await authClient.signOut();
+    } catch {
+      // ignore sign-out network failure and redirect cleanly
+    }
+    window.location.assign("/auth/sign-in");
+  }, []);
+
   const fetchData = useCallback(async (preferredSelectId?: string) => {
     try {
       setLoadError("");
       const res = await fetch("/api/bookings", { cache: "no-store" });
+      if (res.status === 401 || res.status === 403) {
+        window.location.assign("/auth/sign-in");
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as BookingsPayload;
       setBookings(data.bookings);
@@ -1025,6 +1046,24 @@ export function StaysApp({ initialData }: StaysAppProps) {
                 >
                   <span>Help &amp; Shortcuts</span>
                   <span className="menu-shortcut">?</span>
+                </button>
+                <div className="pixel-menu-divider" />
+                {userEmail && (
+                  <div className="menu-user-info" title={userEmail}>
+                    <span className="menu-user-label">
+                      {userName || "Signed in"}
+                    </span>
+                    <span className="menu-user-email">{userEmail}</span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pixel-menu-item pixel-menu-item-danger"
+                  onClick={handleSignOut}
+                >
+                  <span>Sign Out</span>
+                  <span className="menu-shortcut">↪</span>
                 </button>
               </div>
             )}

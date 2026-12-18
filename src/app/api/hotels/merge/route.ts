@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/auth/server";
 import { mergeSavedHotels } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const { errorResponse } = await requireApiSession();
+  if (errorResponse) return errorResponse;
   try {
     const body = (await request.json()) as {
       sourceNames?: unknown;

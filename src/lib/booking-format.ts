@@ -256,7 +256,28 @@ export function makeUtcDate(
   return d;
 }
 
-export function localTodayUtc(now: Date = new Date()): Date {
+export function localTodayUtc(
+  now: Date = new Date(),
+  timeZone: string = (typeof process !== "undefined" &&
+    (process.env?.APP_TIMEZONE || process.env?.NEXT_PUBLIC_APP_TIMEZONE)) ||
+    "Asia/Kolkata",
+): Date {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+    const year = Number(parts.find((p) => p.type === "year")?.value);
+    const month = Number(parts.find((p) => p.type === "month")?.value);
+    const day = Number(parts.find((p) => p.type === "day")?.value);
+    if (year && month && day) {
+      return new Date(Date.UTC(year, month - 1, day));
+    }
+  } catch {
+    // fallback to host local clock if timezone is invalid
+  }
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 

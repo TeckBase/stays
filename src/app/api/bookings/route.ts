@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireApiSession } from "@/lib/auth/server";
 import {
   DoubleBookingError,
   createBooking,
@@ -8,6 +9,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const { errorResponse } = await requireApiSession();
+  if (errorResponse) return errorResponse;
   try {
     const payload = await listBookingsAndHotels();
     return NextResponse.json(payload);
@@ -21,6 +24,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const { errorResponse } = await requireApiSession();
+  if (errorResponse) return errorResponse;
   try {
     const body = await request.json();
     if (!body || typeof body !== "object") {

@@ -33,6 +33,10 @@ sudo docker compose -f docker-compose.neon.yml up --build -d
 Defaults are configured in `docker-compose.yml` (see `.env.example` for local development):
 
 - `DATABASE_URL` — PostgreSQL connection string (default inside Compose: `postgresql://stays:stays_password@db:5432/stays`)
+- `NEON_AUTH_BASE_URL` — Neon Auth (Managed Better Auth) base URL
+- `NEON_AUTH_COOKIE_SECRET` — 32+ character cookie signing secret (`openssl rand -base64 32`)
+- `ALLOWED_AUTH_EMAILS` — optional comma-separated email allowlist for extra access restriction
+- `APP_TIMEZONE` — IANA timezone for date/archive logic (defaults to `Asia/Kolkata`, safe on Vercel instead of reserved `TZ`)
 - `POSTGRES_DB` — `stays`
 - `POSTGRES_USER` — `stays`
 - `POSTGRES_PASSWORD` — `stays_password`
