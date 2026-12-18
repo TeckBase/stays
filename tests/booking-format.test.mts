@@ -18,6 +18,7 @@ import {
   makeUtcDate,
   matchesAdvancedFilters,
   matchesFilter,
+  matchesGuestName,
   matchesSearch,
   mergeBookingInputs,
   mergeTwoBookings,
@@ -505,4 +506,30 @@ test("Computes local calendar date in Asia/Kolkata regardless of server UTC offs
     "Asia/Kolkata",
   );
   assert.equal(istNextDay.toISOString().slice(0, 10), "2026-12-18");
+});
+
+test("Public guest-name search matches guestName tokens only", () => {
+  const today = makeUtcDate(2026, 12, 17)!;
+  const booking = enrichBooking(
+    {
+      ...emptyBookingInput(),
+      id: "1",
+      guestName: "Rahul Sharma",
+      propertyName: "Udaan Woodberry",
+      city: "Gangtok",
+      notes: "VIP arrival",
+      checkInDate: "18 Dec 2026",
+      checkOutDate: "20 Dec 2026",
+      createdAt: "2026-12-17T00:00:00Z",
+      updatedAt: "2026-12-17T00:00:00Z",
+    },
+    today,
+  );
+
+  assert.equal(matchesGuestName(booking, "rahul"), true);
+  assert.equal(matchesGuestName(booking, "sharma rahul"), true);
+  assert.equal(matchesGuestName(booking, "gangtok"), false);
+  assert.equal(matchesGuestName(booking, "udaan"), false);
+  assert.equal(matchesGuestName(booking, "vip"), false);
+  assert.equal(matchesGuestName(booking, "   "), false);
 });

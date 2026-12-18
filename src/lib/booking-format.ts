@@ -624,6 +624,13 @@ export function matchesSearch(booking: Booking, query: string): boolean {
   );
 }
 
+export function matchesGuestName(booking: Booking, query: string): boolean {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return false;
+  const guest = booking.guestName.toLowerCase();
+  return tokens.every((token) => guest.includes(token));
+}
+
 export function defaultBookingFilters(): BookingFilters {
   return {
     city: "",

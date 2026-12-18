@@ -41,32 +41,18 @@ export function AuthShell({ subtitle, children }: AuthShellProps) {
     <main className="auth-shell">
       <div className="auth-card">
         <div className="auth-header">
-          <div className="auth-brand">
+          <div className="brand-group">
             <div className="brand-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
                 <path
-                  d="M4 19V7.5C4 6.12 5.12 5 6.5 5H17.5C18.88 5 20 6.12 20 7.5V19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="square"
-                />
-                <path
-                  d="M2.5 19H21.5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="square"
-                />
-                <path
-                  d="M8 10H11M13 10H16M8 14H11M13 14H16"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="square"
+                  d="M4 20V9.5L12 4L20 9.5V20H14.5V13.5H9.5V20H4Z"
+                  fill="currentColor"
                 />
               </svg>
             </div>
             <div>
               <h1 className="brand-title">Stays</h1>
-              <p className="brand-sub">Sikkim Tours &amp; Hotels</p>
+              <div className="brand-subtitle">Sikkim Tours &amp; Hotels</div>
             </div>
           </div>
 

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { matchesSearch, sortBookings } from "@/lib/booking-format";
+import { matchesGuestName, sortBookings } from "@/lib/booking-format";
 import { getPublicAccessConfig, listBookingsAndHotels } from "@/lib/db";
 import {
   PUBLIC_ACCESS_COOKIE,
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
 
     const payload = await listBookingsAndHotels();
     const bookings = sortBookings(
-      payload.bookings.filter((b) => matchesSearch(b, query)),
+      payload.bookings.filter((b) => matchesGuestName(b, query)),
       "checkin_asc",
     );
     return NextResponse.json({ bookings });

@@ -187,32 +187,18 @@ export function PublicSalesView({
       <main className="auth-shell">
         <div className="auth-card">
           <div className="auth-header">
-            <div className="auth-brand">
+            <div className="brand-group">
               <div className="brand-mark" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
                   <path
-                    d="M4 19V7.5C4 6.12 5.12 5 6.5 5H17.5C18.88 5 20 6.12 20 7.5V19"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="square"
-                  />
-                  <path
-                    d="M2.5 19H21.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="square"
-                  />
-                  <path
-                    d="M8 10H11M13 10H16M8 14H11M13 14H16"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="square"
+                    d="M4 20V9.5L12 4L20 9.5V20H14.5V13.5H9.5V20H4Z"
+                    fill="currentColor"
                   />
                 </svg>
               </div>
               <div>
                 <h1 className="brand-title">Stays</h1>
-                <p className="brand-sub">Booking Lookup</p>
+                <div className="brand-subtitle">Booking Lookup</div>
               </div>
             </div>
 
@@ -284,36 +270,22 @@ export function PublicSalesView({
   return (
     <div className="lookup-shell">
       <header className="lookup-topbar">
-        <div className="brand">
+        <div className="brand-group">
           <div className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
               <path
-                d="M4 19V7.5C4 6.12 5.12 5 6.5 5H17.5C18.88 5 20 6.12 20 7.5V19"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="square"
-              />
-              <path
-                d="M2.5 19H21.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="square"
-              />
-              <path
-                d="M8 10H11M13 10H16M8 14H11M13 14H16"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="square"
+                d="M4 20V9.5L12 4L20 9.5V20H14.5V13.5H9.5V20H4Z"
+                fill="currentColor"
               />
             </svg>
           </div>
           <div>
             <h1 className="brand-title">Stays</h1>
-            <p className="brand-sub">Read-Only Lookup</p>
+            <div className="brand-subtitle">Read-Only Lookup</div>
           </div>
         </div>
 
-        <div className="topbar-actions">
+        <div className="lookup-actions">
           <button
             type="button"
             className="btn btn-sm btn-ghost"
@@ -362,7 +334,9 @@ export function PublicSalesView({
               ref={searchRef}
               type="text"
               className="search-input"
-              placeholder="Search guest name, hotel, or city"
+              placeholder="Search guest name..."
+              autoComplete="off"
+              enterKeyHint="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -399,10 +373,9 @@ export function PublicSalesView({
 
         {!trimmedQuery ? (
           <div className="lookup-empty card">
-            <strong>Search for a booking</strong>
+            <strong>Search by guest name</strong>
             <p className="auth-note" style={{ marginTop: 6 }}>
-              Enter a guest name, hotel name, or city above to view read-only
-              booking details.
+              Enter a guest name above to view booking details.
             </p>
           </div>
         ) : searching && results.length === 0 ? (
